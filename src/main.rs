@@ -1,4 +1,6 @@
-#[derive(PartialEq, Debug)]
+use std::println;
+
+#[derive(PartialEq, Debug, Clone, Copy)]
 enum LogLevel {
     Info,
     Warn,
@@ -7,27 +9,50 @@ enum LogLevel {
     Unknown,
 }
 
-fn main() {
-    let mut line_count: u64 = 0;
-    let mut error_count: u64 = 0;
+#[derive(Default)]
+struct LogStats {
+    info: u64,
+    warn: u64,
+    error: u64,
+    debug: u64,
+    unknown: u64
+}
 
+impl LogStats {
+    fn total(&self) -> u64 {
+        self.info + self.warn + self.error + self.debug + self.unknown
+    }
+
+    fn record(&mut self, log_level: LogLevel) {
+        match log_level {
+            LogLevel::Debug => self.debug += 1,
+            LogLevel::Error => self.error += 1,
+            LogLevel::Info => self.info += 1,
+            LogLevel::Unknown => self.unknown += 1,
+            LogLevel::Warn => self.warn += 1,
+        }
+    }
+}
+
+fn main() {
+    let mut stats = LogStats::default();
     let log_example = "INFO Server started.\nERROR Connection failed\nINFO Retrying";
 
     for line in log_example.lines() {
         let log_level = get_log_level(line);
-
-        if log_level == LogLevel::Error {
-            error_count += 1;
-        }
+        stats.record(log_level);
+        println!("log level: {:?}", log_level);
 
         println!("{}", line);
-        line_count += 1;
     }
 
-    println!(
-        "Lines processed: {}\nErrors found: {}",
-        line_count, error_count
-    );
+    println!("Total: {}", stats.total());
+    println!("Info: {}", stats.info);
+    println!("Warn: {}", stats.warn);
+    println!("Error: {}", stats.error);
+    println!("Debug: {}", stats.debug);
+    println!("Unknown: {}", stats.unknown);
+
 }
 
 fn get_log_level(log: &str) -> LogLevel {
@@ -45,7 +70,6 @@ fn get_log_level(log: &str) -> LogLevel {
 // TESTS BEGIN
 #[cfg(test)]
 mod tests {
-    use std::assert_eq;
 
     use super::*;
 
